@@ -1,0 +1,24 @@
+# Web Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+
+# LLM Integration
+google-genai>=0.2.0
+
+# HTTP Client
+httpx==0.26.0
+
+# Data Validation
+pydantic==2.6.0
+pydantic-settings==2.1.0
+
+# Environment Configuration
+python-dotenv==1.0.1
+
+# CLI Interface
+click==8.1.7
+
+# Testing
+pytest==7.4.4
+pytest-asyncio==0.23.4
+pytest-cov==4.1.0

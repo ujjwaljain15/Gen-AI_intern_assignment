@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Operations Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .clear-btn {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .clear-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .output-section {
+            margin-top: 30px;
+        }
+
+        .output-box {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 200px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .output-box.loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-success {
+            color: #28a745;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .result-error {
+            color: #dc3545;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .result-data {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .result-data pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .examples {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .examples h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .example-item {
+            background: white;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .example-item:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .example-item code {
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+        }
+
+        .metadata {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e8f4f8;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI Operations Assistant</h1>
+        <p class="subtitle">Process natural language tasks with AI-powered agents</p>
+
+        <div class="input-section">
+            <label for="taskInput">Enter your task:</label>
+            <textarea 
+                id="taskInput" 
+                placeholder="Example: Find the top 3 most starred Python repositories"
+                rows="3"
+            ></textarea>
+        </div>
+
+        <div class="button-group">
+            <button class="submit-btn" id="submitBtn" onclick="processTask()">
+                🚀 Process Task
+            </button>
+            <button class="clear-btn" onclick="clearAll()">
+                🗑️ Clear
+            </button>
+        </div>
+
+        <div class="output-section">
+            <label>Output:</label>
+            <div class="output-box" id="outputBox">
+                <p style="color: #999; text-align: center;">Results will appear here...</p>
+            </div>
+        </div>
+
+        <div class="examples">
+            <h3>💡 Example Tasks:</h3>
+            <div class="example-item" onclick="setExample('Find the top 5 Python web frameworks on GitHub')">
+                <code>Find the top 5 Python web frameworks on GitHub</code>
+            </div>
+            <div class="example-item" onclick="setExample('What is the weather like in Tokyo?')">
+                <code>What is the weather like in Tokyo?</code>
+            </div>
+            <div class="example-item" onclick="setExample('Find popular machine learning repositories and tell me the weather in San Francisco')">
+                <code>Find popular machine learning repositories and tell me the weather in San Francisco</code>
+            </div>
+            <div class="example-item" onclick="setExample('Get details about the tensorflow/tensorflow repository')">
+                <code>Get details about the tensorflow/tensorflow repository</code>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setExample(text) {
+            document.getElementById('taskInput').value = text;
+        }
+
+        function clearAll() {
+            document.getElementById('taskInput').value = '';
+            document.getElementById('outputBox').innerHTML = '<p style="color: #999; text-align: center;">Results will appear here...</p>';
+        }
+
+        async function processTask() {
+            const taskInput = document.getElementById('taskInput').value.trim();
+            const outputBox = document.getElementById('outputBox');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (!taskInput) {
+                outputBox.innerHTML = '<p class="result-error">⚠️ Please enter a task</p>';
+                return;
+            }
+
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Processing...';
+            outputBox.innerHTML = '<div class="loading"><div class="spinner"></div><span>Processing your task...</span></div>';
+
+            try {
+                const response = await fetch('/api/task', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ task: taskInput })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    displaySuccess(result);
+                } else {
+                    displayError(result);
+                }
+            } catch (error) {
+                displayError({ error: 'Network Error', message: error.message });
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🚀 Process Task';
+            }
+        }
+
+        function displaySuccess(result) {
+            const outputBox = document.getElementById('outputBox');
+            
+            let html = `
+                <div class="result-success">✅ Task Completed Successfully!</div>
+                <div><strong>Task:</strong> ${escapeHtml(result.task)}</div>
+            `;
+
+            if (result.data && Object.keys(result.data).length > 0) {
+                html += `
+                    <div class="result-data">
+                        <strong>Results:</strong>
+                        <pre>${JSON.stringify(result.data, null, 2)}</pre>
+                    </div>
+                `;
+            }
+
+            if (result.warnings && result.warnings.length > 0) {
+                html += `<div class="warning"><strong>⚠️ Warnings:</strong><ul>`;
+                result.warnings.forEach(warning => {
+                    html += `<li>${escapeHtml(warning)}</li>`;
+                });
+                html += `</ul></div>`;
+            }
+
+            if (result.missing_fields && result.missing_fields.length > 0) {
+                html += `<div class="warning"><strong>Missing Fields:</strong> ${result.missing_fields.join(', ')}</div>`;
+            }
+
+            if (result.metadata && Object.keys(result.metadata).length > 0) {
+                html += `
+                    <div class="metadata">
+                        <strong>Metadata:</strong>
+                        <pre>${JSON.stringify(result.metadata, null, 2)}</pre>
+                    </div>
+                `;
+            }
+
+            outputBox.innerHTML = html;
+        }
+
+        function displayError(error) {
+            const outputBox = document.getElementById('outputBox');
+            
+            let html = `<div class="result-error">❌ Error: ${escapeHtml(error.error || 'Unknown Error')}</div>`;
+            
+            if (error.message) {
+                html += `<p><strong>Message:</strong> ${escapeHtml(error.message)}</p>`;
+            }
+
+            if (error.help) {
+                html += `<div class="warning"><strong>💡 Help:</strong> ${escapeHtml(error.help)}</div>`;
+            }
+
+            if (error.detail) {
+                html += `<div class="result-data"><pre>${JSON.stringify(error.detail, null, 2)}</pre></div>`;
+            }
+
+            outputBox.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Allow Enter key to submit (Ctrl+Enter for new line)
+        document.getElementById('taskInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey) {
+                e.preventDefault();
+                processTask();
+            }
+        });
+    </script>
+</body>
+</html>
